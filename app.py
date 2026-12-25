@@ -3,7 +3,6 @@ import requests
 from docx import Document
 import os
 from pdf2docx import Converter
-from docx2pdf import convert
 from pytube import YouTube
 from googleapiclient.discovery import build
 from PyPDF2 import PdfReader, PdfWriter
@@ -226,31 +225,31 @@ def pdf_to_word():
        
 @app.route('/word_to_pdf', methods=['GET', 'POST'])
 def word_to_pdf():
-    docx_filename = None 
+    docx_filename = None
     user_id = session['user_id']
     if request.method == 'POST':
+        try:
+            from docx2pdf import convert
+        except ImportError:
+            return "Word to PDF conversion is not supported on this server.", 501
+
         docx_file = request.files['docx_file']
-        
         if docx_file and docx_file.filename.endswith('.docx'):
             docx_filename = docx_file.filename
-            docx_path = os.path.join(os.path.join(BASE_UPLOAD_DIR, user_id), docx_filename)
-
+            docx_path = os.path.join(BASE_UPLOAD_DIR, user_id, docx_filename)
             docx_file.save(docx_path)
-            
+
             try:
                 pdf_filename = docx_filename.replace('.docx', '.pdf')
-                pdf_path = os.path.join(os.path.join(BASE_DOWNLOAD_DIR, user_id), pdf_filename)
-                
+                pdf_path = os.path.join(BASE_DOWNLOAD_DIR, user_id, pdf_filename)
                 convert(docx_path, pdf_path)
-                
                 return render_template('word_to_pdf.html', pdf_filename=pdf_filename)
-            
             except Exception as e:
                 return f"Error during conversion: {str(e)}"
         else:
             return "Invalid file format. Please upload a .docx file."
-            
-    return render_template('word_to_pdf.html', docx_filename=docx_filename,show_features=True)
+
+    return render_template('word_to_pdf.html', docx_filename=docx_filename, show_features=True)
 
 @app.route('/download/<filename>')
 def download_file(filename):
