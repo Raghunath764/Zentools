@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ calc[0] }}{% endblock %}
+
+{% block content %}
+<h1>{{ calc[0] }}</h1>
+<p>{{ calc[1] }}</p>
+<form id="calc">
+	{% if slug == 'gratuity' %}
+	<label for="type">Employment type</label>
+	<select id="type"><option value="5">Permanent (needs 5 years)</option><option value="1">Fixed-term (needs 1 year)</option></select>
+	{% endif %}
+	{% for id, label, value, low, high, step in calc[4] %}
+	<label for="{{ id }}">{{ label }}</label>
+	<input type="number" id="{{ id }}" value="{{ value }}" min="{{ low }}" max="{{ high }}" step="{{ step }}" required>
+	{% endfor %}
+	<button type="submit">Calculate</button>
+</form>
+<div class="result" id="out" role="status" style="padding:16px" hidden></div>
+<p><small>{{ calc[3] }}</small></p>
+<script>
+const slug = {{ slug|tojson }};
+const num = id => Number(document.getElementById(id).value);
+const rupees = n => '₹' + Math.round(n).toLocaleString('en-IN');
+function emi(loan, rate, months) {
+	const r = rate / 1200;
+	const pay = r ? loan * r / (1 - Math.pow(1 + r, -months)) : loan / months;
+	return [['Monthly EMI', rupees(pay)], ['Loan amount', rupees(loan)], ['Total interest', rupees(pay * months - loan)], ['Total payment', rupees(pay * months)]];
+}
+const calculate = {
+	sip() {
+		const p = num('amount'), i = num('rate') / 1200, n = num('years') * 12;
+		const value = i ? p * (Math.pow(1 + i, n) - 1) / i * (1 + i) : p * n;
+		return [['Estimated value', rupees(value)], ['Amount invested', rupees(p * n)], ['Estimated returns', rupees(value - p * n)]];
+	},
+	bmi() {
+		const bmi = Math.round(num('weight') / Math.pow(num('height') / 100, 2) * 10) / 10;
+		const group = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Healthy weight' : bmi < 30 ? 'Overweight' : 'Obesity';
+		return [['Your BMI', bmi.toFixed(1)], ['Category (WHO)', group]];
+	},
+	gratuity() {
+		const need = num('type'), years = num('years'), months = num('months');
+		if (num('total') < num('basic')) return [['Check your figures', 'Total pay can’t be less than basic pay + DA.']];
+		if (years < need) return [['Not eligible yet', `At least ${need} completed year(s) of service are needed.`]];
+		const wages = Math.max(num('basic'), num('total') / 2), counted = years + (months > 6 ? 1 : 0);
+		const amount = wages * 15 / 26 * counted;
+		return [['Estimated gratuity', rupees(Math.min(amount, 2000000))], ['Wages used', rupees(wages)], ['Years counted', counted], ...(amount > 2000000 ? [['Note', 'Limited to the ₹20 lakh statutory ceiling.']] : [])];
+	},
+	loan: () => emi(num('amount'), num('rate'), num('months')),
+	'home-loan': () => num('down') >= num('price') ? [['Check your figures', 'Down payment must be less than the property price.']] : emi(num('price') - num('down'), num('rate'), num('years') * 12)
+};
+document.getElementById('calc').addEventListener('submit', event => {
+	event.preventDefault();
+	const out = document.getElementById('out');
+	out.replaceChildren(...calculate[slug]().map(([label, value]) => {
+		const row = document.createElement('div'), strong = document.createElement('strong');
+		strong.textContent = value;
+		row.append(label + ': ', strong);
+		return row;
+	}));
+	out.hidden = false;
+});
+</script>
+{% endblock %}

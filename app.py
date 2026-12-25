@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for,flash,send_from_directory,session,send_file,jsonify,Response,make_response
+from flask import Flask, render_template, request, redirect, url_for,send_from_directory,session,send_file,jsonify,Response
 import requests 
 from docx import Document
 import os
@@ -20,6 +20,8 @@ from dicttoxml import dicttoxml
 import xml.dom.minidom
 import xmltodict
 import uuid
+import zipfile
+import pymupdf
 import shutil
 import time
 import cssutils
@@ -39,7 +41,6 @@ import ntpath
 from datetime import timedelta
 
 app = Flask(__name__)
-STATIC_FOLDER = os.path.join(app.root_path, 'static')
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=1)
 app.secret_key = 'zentools_zentools@123'
@@ -55,8 +56,6 @@ p = inflect.engine()
 YOUTUBE_API_KEY = "AIzaSyDLdwAZ9M-42__M5kcxTZzr0UBFwnavGhY"
 YOUTUBE_API_SERVICE_NAME = "youtube"
 YOUTUBE_API_VERSION = "v3"
-ACCESS_USERNAME = 'zentools'
-ACCESS_PASSWORD = "zentools@100599"
 exchangerate_API_KEY = "393fc6c7489952ffe5f7d33b"
 
 def convert_value(value, from_unit, to_unit, category):
@@ -159,36 +158,6 @@ def submit_contact():
 def make_session_permanent():
     session.permanent = True
     
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if request.method == 'POST':
-        password = request.form.get('password')
-        username = request.form.get('username')
-        if password == ACCESS_PASSWORD and username == ACCESS_USERNAME:
-            session['authenticated'] = True
-            return redirect(url_for('paid_tools'))
-        else:
-            flash("Incorrect password. Please try again.", "error")
-    return render_template('login.html')
-    
-@app.route('/logout')
-def logout():
-    session.pop('authenticated', None)
-    flash("You have been logged out.", "success")
-    return redirect(url_for('home'))
-    
-@app.route('/paid_tools')
-def paid_tools():
-    if not session.get('authenticated'): 
-        flash("You must log in to access this page.", "error")
-        return redirect(url_for('login'))
-
-    response = make_response(render_template('paid_tools.html'))
-    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
-    response.headers['Pragma'] = 'no-cache'
-    response.headers['Expires'] = '0'
-    return response
-
 @app.route('/unit_conversion')
 def unit_conversion():
     return render_template('unit_conversion.html',show_features=True)
@@ -288,10 +257,6 @@ def download_file(filename):
     user_id = session['user_id']
     return send_from_directory(os.path.join(BASE_DOWNLOAD_DIR, user_id), filename, as_attachment=True)
     
-@app.route('/download_tools/<filename>')
-def download_tools(filename):
-    return send_from_directory(STATIC_FOLDER, filename, as_attachment=True)
-
 @app.route('/youtube_tags', methods=['GET', 'POST'])
 def youtube_tags():
     tags = None 
@@ -480,7 +445,6 @@ def merge_pdf():
         return render_template('merge_pdf.html', merged_pdf_filename=merged_pdf_filename,show_features=True)
 
     return render_template('merge_pdf.html',show_features=True)
-    
     
 @app.route('/image_to_base64', methods=['GET', 'POST'])
 def image_to_base64():
@@ -1186,9 +1150,127 @@ def generate_qr():
                     f.write(img_byte_array.getvalue())
 
             except Exception as e:
-                error = f"There is a while generating QR Code"
+                error = f"There is a issue while generating QR Code"
 
     return render_template('generate_qr.html', qr_code_img=qr_code_img, error=error, show_features=True,qr_code_filename=qr_code_filename)
+
+@app.route('/pdf_to_jpg', methods=['GET', 'POST'])
+def pdf_to_jpg():
+    error = None
+    if request.method == 'POST':
+        try:
+            upload = request.files['pdf_file']
+            name = os.path.splitext(upload.filename)[0]
+            with pymupdf.open(stream=upload.read(), filetype='pdf') as doc:
+                if doc.needs_pass:
+                    error = "This PDF is password protected. Unlock it first."
+                elif doc.page_count > 100:
+                    error = "Please use a PDF with 100 pages or fewer."
+                else:
+                    images = [page.get_pixmap(dpi=150).tobytes('jpg') for page in doc]
+                    if len(images) == 1:
+                        return send_file(BytesIO(images[0]), mimetype='image/jpeg', as_attachment=True, download_name=f'{name}.jpg')
+                    output = BytesIO()
+                    with zipfile.ZipFile(output, 'w') as archive:
+                        for number, data in enumerate(images, 1):
+                            archive.writestr(f'page_{number}.jpg', data)
+                    output.seek(0)
+                    return send_file(output, mimetype='application/zip', as_attachment=True, download_name=f'{name}_images.zip')
+        except Exception:
+            error = "Could not convert this file. Please check that it is a valid PDF."
+    return render_template('pdf_to_jpg.html', error=error, show_features=True)
+
+@app.route('/resize_image', methods=['GET', 'POST'])
+def resize_image():
+    error = None
+    if request.method == 'POST':
+        try:
+            upload = request.files['image_file']
+            width = request.form.get('width', type=int)
+            height = request.form.get('height', type=int)
+            img = Image.open(upload)
+            kind = img.format
+            img = ImageOps.exif_transpose(img)
+            if kind not in ('JPEG', 'PNG', 'WEBP'):
+                error = "Please upload a JPG, PNG or WEBP image."
+            elif not (width or height):
+                error = "Enter a width, a height or both."
+            else:
+                width = width or max(1, round(img.width * height / img.height))
+                height = height or max(1, round(img.height * width / img.width))
+                if not (0 < width <= 8000 and 0 < height <= 8000):
+                    error = "Width and height must be between 1 and 8000 pixels."
+                else:
+                    output = BytesIO()
+                    img.resize((width, height), Image.LANCZOS).save(output, kind, quality=90)
+                    output.seek(0)
+                    name = os.path.splitext(upload.filename)[0]
+                    ext = 'jpg' if kind == 'JPEG' else kind.lower()
+                    return send_file(output, as_attachment=True, download_name=f'{name}_{width}x{height}.{ext}')
+        except Exception:
+            error = "Could not resize this image."
+    return render_template('resize_image.html', error=error, show_features=True)
+
+@app.route('/delete_pdf_pages', methods=['GET', 'POST'])
+def delete_pdf_pages():
+    error = None
+    if request.method == 'POST':
+        try:
+            upload = request.files['pdf_file']
+            reader = PdfReader(upload)
+            total = len(reader.pages)
+            remove = set()
+            for part in request.form['pages'].split(','):
+                start, _, end = part.partition('-')
+                start, end = int(start), int(end or start)
+                if not 1 <= start <= end <= total:
+                    raise ValueError
+                remove.update(range(start, end + 1))
+            if len(remove) == total:
+                error = "You can't delete every page."
+            else:
+                writer = PdfWriter()
+                for number, page in enumerate(reader.pages, 1):
+                    if number not in remove:
+                        writer.add_page(page)
+                output = BytesIO()
+                writer.write(output)
+                output.seek(0)
+                return send_file(output, mimetype='application/pdf', as_attachment=True, download_name=f'edited_{upload.filename}')
+        except ValueError:
+            error = "Enter page numbers that exist in the PDF, such as 2, 4-6."
+        except Exception:
+            error = "Could not read this PDF. If it is password protected, unlock it first."
+    return render_template('delete_pdf_pages.html', error=error, show_features=True)
+
+@app.route('/remove_duplicates')
+def remove_duplicates():
+    return render_template('remove_duplicates.html', show_features=True)
+
+CALCULATORS = {
+    # slug: (title, description, icon, note, fields as (id, label, default, min, max, step))
+    'sip': ('SIP Calculator', 'Estimate what a monthly investment could grow to.', 'currency_converter',
+            'Assumes a fixed return and investment at the start of each month. Market returns are not guaranteed.',
+            [('amount', 'Monthly investment (₹)', 5000, 1, 100000000, 'any'), ('rate', 'Expected yearly return (%)', 12, 0, 50, 'any'), ('years', 'Time period (years)', 10, 1, 50, 1)]),
+    'bmi': ('BMI Calculator', 'Check your body mass index from height and weight.', 'unit_conversion',
+            'For adults only. Health risk can rise at a lower BMI for many Asian adults (from 23). BMI is a screening figure, not a diagnosis.',
+            [('weight', 'Weight (kg)', '', 20, 300, 'any'), ('height', 'Height (cm)', '', 100, 250, 'any')]),
+    'gratuity': ('Gratuity Calculator', 'Estimate gratuity under India’s labour codes.', 'number_to_words',
+            'An estimate for employers covered by gratuity law. Wages count as at least 50% of total pay. Exceptions apply (such as death or disability), and your employer may offer better terms. Tax is not calculated.',
+            [('basic', 'Last monthly basic pay + DA (₹)', '', 1, 100000000, 'any'), ('total', 'Last monthly total pay (₹)', '', 1, 100000000, 'any'), ('years', 'Completed years of service', '', 0, 60, 1), ('months', 'Extra months', 0, 0, 11, 1)]),
+    'loan': ('Loan Calculator', 'Work out the monthly EMI on a loan.', 'currency_converter',
+            'Excludes processing fees and other charges. Your lender’s figure may differ.',
+            [('amount', 'Loan amount (₹)', 500000, 1, 1000000000, 'any'), ('rate', 'Yearly interest rate (%)', 11, 0, 50, 'any'), ('months', 'Tenure (months)', 36, 1, 480, 1)]),
+    'home-loan': ('Home Loan Calculator', 'Work out your home loan EMI after the down payment.', 'currency_converter',
+            'Excludes fees, insurance, stamp duty and rate changes. Your lender’s figure may differ.',
+            [('price', 'Property price (₹)', 5000000, 1, 10000000000, 'any'), ('down', 'Down payment (₹)', 1000000, 0, 10000000000, 'any'), ('rate', 'Yearly interest rate (%)', 8.5, 0, 30, 'any'), ('years', 'Tenure (years)', 20, 1, 40, 1)]),
+}
+
+@app.route('/calculator/<slug>')
+def calculator(slug):
+    if slug not in CALCULATORS:
+        return render_template('404.html'), 404
+    return render_template('calculator.html', slug=slug, calc=CALCULATORS[slug])
 
 if __name__ == '__main__':
     app.run(debug=True)

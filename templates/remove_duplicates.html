@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Remove Duplicate Lines{% endblock %}
+
+{% block content %}
+<h1>Remove Duplicate Lines</h1>
+<p>Paste a list to keep only the first copy of each line. Your text stays in your browser.</p>
+<label for="text">Your text</label>
+<textarea id="text" rows="10"></textarea>
+<label><input type="checkbox" id="case"> Ignore upper and lower case</label><br>
+<label><input type="checkbox" id="trim" checked> Ignore spaces at the start and end</label><br>
+<button type="button" id="run">Remove duplicates</button>
+<button type="button" id="copy">Copy result</button>
+<p id="status" role="status"></p>
+<script>
+const box = document.getElementById('text'), status = document.getElementById('status');
+document.getElementById('run').onclick = () => {
+	const seen = new Set(), lines = box.value.split('\n');
+	const kept = lines.filter(line => {
+		let key = document.getElementById('trim').checked ? line.trim() : line;
+		if (document.getElementById('case').checked) key = key.toLowerCase();
+		return !seen.has(key) && seen.add(key);
+	});
+	box.value = kept.join('\n');
+	status.textContent = `Removed ${lines.length - kept.length} duplicate line(s).`;
+};
+document.getElementById('copy').onclick = () =>
+	navigator.clipboard.writeText(box.value).then(() => status.textContent = 'Copied.', () => status.textContent = 'Copy failed. Select the text and copy it.');
+</script>
+{% endblock %}

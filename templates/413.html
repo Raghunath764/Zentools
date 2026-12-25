@@ -1,51 +1,15 @@
 {% extends 'base.html' %}
 
-{% block title %}413{% endblock %}
-
-{% block styles %}
-	<style>	
-		.btn {
-        background-color: #4CAF50; /* Green */
-        color: white;
-        padding: 10px 15px;
-        margin: 10px 5px;
-        border: none;
-        cursor: pointer;
-        text-decoration: none;
-		}	
-
-		.btn:hover {
-        background-color: #45a049;
-		}
-		
-		/* Animation for the heading */
-        @keyframes fadeIn {
-            from {
-                opacity: 0; /* Start invisible */
-                transform: translateY(-20px); /* Move up slightly */
-            }
-            to {
-                opacity: 1; /* Fully visible */
-                transform: translateY(0); /* Back to original position */
-            }
-        }
-
-        h4 {
-            text-align: center;
-            color: #2c3e50;
-            margin-bottom: 30px; /* Reduced margin */
-            font-size: 2.5em;
-            animation: fadeIn 1s ease-in-out; /* Apply animation */
-			margin-top: 75px;
-        }
-		
-		body.dark-mode h4 {
-			color: #ecf0f1; /* Light color for h1 in dark mode */
-		}
-	</style>
-{% endblock %}
+{% block title %}File too large{% endblock %}
 
 {% block content %}
-	<h4>We are currently experiencing an issue. Kindly wait for some time; we are addressing this issue and working on resolving it.</h4>
-    <p><a href="{{ url_for('home') }}" class="btn">Back to Home Page</a></p>
+<div class="page">
+	<section class="panel">
+		<p class="code">413</p>
+		<h1>File too large</h1>
+		<p>Your upload is over the 50 MB limit. Choose a smaller file, or upload fewer files at once.</p>
+		<a class="cta" href="javascript:history.back()">Try another file</a>
+		<a class="cta" href="{{ url_for('home') }}">Back to home page</a>
+	</section>
+</div>
 {% endblock %}

@@ -2,65 +2,18 @@
 
 {% block title %}About Us{% endblock %}
 
-{% block styles %}
-	<style>
-			h1 {
-				text-align: center;
-				color: #2c3e50;
-				margin-bottom: 30px;
-				font-size: 2.5em;
-				animation: fadeIn 1s ease-in-out;
-				margin-top: 75px;
-			}
-
-			/* Animation for the About Us content */
-			@keyframes fadeIn {
-				from {
-					opacity: 0;
-					transform: translateY(-20px);
-				}
-				to {
-					opacity: 1;
-					transform: translateY(0);
-				}
-			}
-
-			/* About Us Styles */
-			.container {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-				width: 100%;
-				max-width: 1200px; /* Prevents stretching on large screens */
-				margin-left: auto;
-				margin-right: auto;
-			}
-
-			.about-content {
-				background-color: #2c3e50;
-				padding: 30px;
-				border-radius: 8px;
-				box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-				width: 100%;
-				max-width: 600px; /* Limits the width for better layout */
-				text-align: center;
-				animation: fadeIn 1s ease-in-out;
-			}
-			
-			.about-content.dark-mode {
-				color: #ecf0f1; /* Light color for h1 in dark mode */
-				}
-		</style>
-{% endblock %}
-
 {% block content %}
-	<h1>About Us</h1>
-    <div class="container">
-        <div class="about-content">
-			<p><b>Simplify Your Tasks, Enhance Your Productivity.</b></p>
-            <p>ZenTools is dedicated to providing simple and efficient online tools that help users with various tasks. Our team is passionate about technology and strives to make everyday tasks easier for everyone.</p>
-            <p>We believe in accessibility and user-friendliness, ensuring that our tools are available to everyone, everywhere.</p>
-        </div>
-    </div>
+<div class="page">
+	<section class="panel">
+		<h1>About Us</h1>
+		<p class="lead">Simplify your tasks, enhance your productivity.</p>
+		<p>ZenTools is dedicated to providing simple and efficient online tools that help users with various tasks. Our team is passionate about technology and strives to make everyday tasks easier for everyone.</p>
+		<a class="cta" href="{{ url_for('home') }}">Browse all tools</a>
+	</section>
+	<div class="points">
+		<div><h2>Simple</h2><p>Straightforward tools you can use without a learning curve.</p></div>
+		<div><h2>Efficient</h2><p>Built to help you finish everyday tasks quickly.</p></div>
+		<div><h2>Accessible</h2><p>We believe our tools should be available to everyone, everywhere.</p></div>
+	</div>
+</div>
 {% endblock %}

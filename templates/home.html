@@ -2,184 +2,16 @@
 
 {% block title %}Home{% endblock %}
 
-{% block styles %}
-    <style>
-        /* Animation for the heading */
-        @keyframes fadeIn {
-            from {
-                opacity: 0; /* Start invisible */
-                transform: translateY(-20px); /* Move up slightly */
-            }
-            to {
-                opacity: 1; /* Fully visible */
-                transform: translateY(0); /* Back to original position */
-            }
-        }
-
-        /* Hero Section */
-        .hero {
-				text-align: center;
-				padding: 40px 20px;
-				background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
-				color: white;
-				border-radius: 8px;
-				margin: 0px auto;
-				width: 100%;
-				max-width: 1200px;
-				box-sizing: border-box; /* Ensures padding doesn't overflow */
-			}
-
-			.hero h2 {
-				font-size: 2.5em;
-				margin-bottom: 10px;
-				animation: fadeIn 1s ease-in-out;
-			}
-
-			.hero p {
-				font-size: 1.2em;
-			}
-
-			/* Responsive Design for Mobile and Tablet */
-			@media screen and (max-width: 768px) {
-				.hero {
-					padding: 40px 20px; /* Reduced padding for smaller screens */
-				}
-
-				.hero h2 {
-					font-size: 2em; /* Adjusted font size */
-				}
-
-				.hero p {
-					font-size: 1em; /* Adjusted font size */
-				}
-			}
-
-			@media screen and (max-width: 480px) {
-				.hero {
-					padding: 30px 20px; /* Further reduced padding for very small screens */
-				}
-
-				.hero h2 {
-					font-size: 1.6em; /* Even smaller font size */
-					margin-top: 40px;
-				}
-
-				.hero p {
-					font-size: 0.9em; /* Even smaller font size */
-				}
-			}
-
-        /* Tools Section */
-		.tools-container {
-			display: grid;
-			grid-template-columns: repeat(3, 1fr); /* 3 cards per row */
-			gap: 20px; /* spacing between cards */
-			justify-content: space-around; /* ensures space between cards */
-			padding: 10px 20px;
-            margin: auto;
-            width: 90%;
-            max-width: 1200px;
-		}
-
-		.tool-card {
-			background-color: #fff;
-			border-radius: 8px;
-			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-			padding: 20px;
-			text-decoration: none;
-			color: #333;
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			transition: transform 0.3s ease-in-out;
-		}
-
-		.tool-card:hover {
-			transform: translateY(-5px);
-			box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
-		}
-
-		/* Flexbox to align the image and h3 in one line */
-		.tool-card > div {
-			display: flex;
-			align-items: center; /* vertically centers the image and h3 */
-			justify-content: flex-start; /* ensures they are aligned to the left */
-		}
-
-		.tool-card img {
-			max-width: 50px;  /* Set the image width */
-			height: auto;
-			margin-right: 10px;  /* Space between image and text */
-		}
-
-		.tool-card h3 {
-			font-size: 18px;
-			font-weight: bold;
-			margin: 0; /* removes the default margin */
-			color: #4CAF50;
-		}
-
-		.tool-card p {
-			font-size: 14px;
-			line-height: 1.5;
-			color: #555;
-			text-align: center;
-			margin-top: 10px;
-		}
-
-		.tool-card:focus, .tool-card:hover {
-			color: #007bff;
-			text-decoration: none;
-		}
-		
-		.tool-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 12px rgba(0, 255, 0, 0.75);
-        }
-
-		/* Responsive Design: When the screen width is smaller than 1200px, show 2 cards per row */
-		@media (max-width: 1200px) {
-			.tools-container {
-				grid-template-columns: repeat(2, 1fr); /* 2 cards per row */
-			}
-		}
-
-		/* Responsive Design: When the screen width is smaller than 768px, show 1 card per row */
-		@media (max-width: 768px) {
-			.tools-container {
-				grid-template-columns: 1fr; /* 1 card per row */
-			}
-		}
-
-		.tagline {
-			font-size: 1.2em;
-			font-weight: bold;
-			color: white; 
-			margin: 10px 0;
-			text-align: center;
-			letter-spacing: 2px; 
-			text-transform: uppercase;
-		}
-		
-		.section-header {
-			padding: 10px 20px;
-            margin: auto;
-            width: 90%;
-            max-width: 1200px;
-			color:#4CAF50;
-        }
-    </style>
-{% endblock %}
-
 {% block content %}
 	
 	<section class="hero">
-		<h2>Welcome to ZenTools</h2>
-		<p class="tagline">S I M P L I F Y &nbsp; Y O U R &nbsp; T A S K S, &nbsp; E N H A N C E &nbsp; Y O U R &nbsp; P R O D U C T I V I T Y</p>
-		<p>Your one-stop destination for all essential online tools used daily by individuals and businesses alike. Whether you need to simplify your tasks, enhance productivity, or streamline your work processes, this platform offers a variety of tools to meet your needs. Explore a seamless, easy-to-use interface designed to help you get things done quickly and efficiently.</p>
+		<h1>Welcome to ZenTools</h1>
+		<p>Simplify your tasks and enhance your productivity with free online tools for PDFs, images, code and text.</p>
+		<input type="search" id="tool-search" placeholder="Search tools, e.g. merge PDF" aria-label="Search tools">
+		<div class="jump"><a href="#pdf">PDF tools</a><a href="#image">Image tools</a><a href="#web">Web tools</a><a href="#text">Text tools</a><a href="#more">Social &amp; conversion</a><a href="#calculators">Calculators</a></div>
 	</section>
 	
-	<h2 class="section-header">PDF Tools</h2>
+	<h2 class="section-header" id="pdf">PDF Tools</h2>
 	<section class="tools-container">
 		<a href="{{ url_for('convert_jpgs_to_pdf') }}" class="tool-card">
 			 <div>
@@ -187,6 +19,14 @@
 				<h3>JPG to PDF</h3>
 			</div>
 			<p>Convert JPG to PDF for free online. Our JPG to PDF Converter transforms JPG image file into a custom PDF file in seconds—no file size limits, no watermarks.</p>
+		</a>
+		
+		<a href="{{ url_for('pdf_to_jpg') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/jpg-file.png') }}" alt="">
+				<h3>PDF to JPG</h3>
+			</div>
+			<p>Turn PDF pages into JPG images.</p>
 		</a>
 		
 		<a href="{{ url_for('pdf_to_word') }}" class="tool-card">
@@ -260,9 +100,16 @@
 			</div>
 			<p>Use this PDF tool to edit PDF metadata, edit PDF author, title, subject, keywords, creator, producer, creation date, and other PDF properties.</p>
 		</a>
+		<a href="{{ url_for('delete_pdf_pages') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/delete-file.png') }}" alt="">
+				<h3>Delete PDF Pages</h3>
+			</div>
+			<p>Remove unwanted pages from a PDF.</p>
+		</a>
 	</section>
 	
-	<h2 class="section-header">Image Tools</h2>
+	<h2 class="section-header" id="image">Image Tools</h2>
 	<section class="tools-container">
 		<a href="{{ url_for('image_to_base64') }}" class="tool-card">
 			<div>
@@ -327,9 +174,16 @@
 			</div>
             <p>Easily convert WEBP image to JPG online.</p>
         </a>
+		<a href="{{ url_for('resize_image') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/reduce.png') }}" alt="">
+				<h3>Resize Image</h3>
+			</div>
+			<p>Change the width and height of an image.</p>
+		</a>
 	</section>
 	
-	<h2 class="section-header">Web Tools</h2>
+	<h2 class="section-header" id="web">Web Tools</h2>
 	<section class="tools-container">
 		<a href="{{ url_for('jsonformatter') }}" class="tool-card">
 			<div>
@@ -388,7 +242,7 @@
         </a>
 	</section>
 	
-	<h2 class="section-header">Text Tools</h2>
+	<h2 class="section-header" id="text">Text Tools</h2>
 	<section class="tools-container">	
 		<a href="{{ url_for('password_generator') }}" class="tool-card">
 			<div>
@@ -429,9 +283,16 @@
 			</div>
             <p>Convert your text to lowercase.</p>
         </a>
+		<a href="{{ url_for('remove_duplicates') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/plagiarism.png') }}" alt="">
+				<h3>Remove Duplicate Lines</h3>
+			</div>
+			<p>Clean repeated lines from a list.</p>
+		</a>
 	</section>
 	
-	<h2 class="section-header">Social Media and conversion Tools</h2>
+	<h2 class="section-header" id="more">Social media and conversion tools</h2>
 	<section class="tools-container">	
 		<a href="{{ url_for('youtube_tags') }}" class="tool-card">
 			<div>
@@ -465,5 +326,61 @@
             <p>Basic unit conversion for Length,Weight and Temperature.</p>
         </a>
 	</section>
-	<h2><marquee>More tools will be added, coming soon.</marquee></h2>
+	<h2 class="section-header" id="calculators">Calculators</h2>
+	<section class="tools-container">
+		<a href="{{ url_for('calculator', slug='sip') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/investment.png') }}" alt="">
+				<h3>SIP Calculator</h3>
+			</div>
+			<p>Estimate the value of monthly investments.</p>
+		</a>
+		<a href="{{ url_for('calculator', slug='bmi') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/body-mass-index.png') }}" alt="">
+				<h3>BMI Calculator</h3>
+			</div>
+			<p>Check your body mass index.</p>
+		</a>
+		<a href="{{ url_for('calculator', slug='gratuity') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/money.png') }}" alt="">
+				<h3>Gratuity Calculator</h3>
+			</div>
+			<p>Estimate your gratuity amount.</p>
+		</a>
+		<a href="{{ url_for('calculator', slug='loan') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/signing.png') }}" alt="">
+				<h3>Loan Calculator</h3>
+			</div>
+			<p>Work out your monthly EMI.</p>
+		</a>
+		<a href="{{ url_for('calculator', slug='home-loan') }}" class="tool-card">
+			<div>
+				<img src="{{ url_for('static', filename='images/real-estate.png') }}" alt="">
+				<h3>Home Loan Calculator</h3>
+			</div>
+			<p>Plan a home loan after your down payment.</p>
+		</a>
+	</section>
+	<p class="coming-soon">More tools will be added, coming soon.</p>
+<p id="no-match" hidden>No tools match your search. Try a shorter word, such as “PDF” or “image”.</p>
+	<script>
+		document.getElementById('tool-search').addEventListener('input', function () {
+			const words = this.value.toLowerCase().split(/\s+/).filter(Boolean);
+			let total = 0;
+			document.querySelectorAll('.tools-container').forEach(section => {
+				let shown = 0;
+				section.querySelectorAll('.tool-card').forEach(card => {
+					const name = card.querySelector('h3').textContent.toLowerCase();
+					card.hidden = !words.every(w => name.includes(w));
+					if (!card.hidden) shown++;
+				});
+				section.hidden = section.previousElementSibling.hidden = !shown;
+				total += shown;
+			});
+			document.getElementById('no-match').hidden = total > 0;
+		});
+	</script>
 {% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete PDF Pages{% endblock %}
+
+{% block content %}
+<h1>Delete PDF Pages</h1>
+<p>Remove the pages you don’t need and download the rest.</p>
+<form method="POST" enctype="multipart/form-data">
+	<label for="pdf_file">Select a PDF:</label>
+	<input type="file" id="pdf_file" name="pdf_file" accept=".pdf" required>
+	<label for="pages">Pages to delete</label>
+	<input type="text" id="pages" name="pages" placeholder="e.g. 2, 4-6" required>
+	<button type="submit">Delete pages and download</button>
+</form>
+{% if error %}<p role="alert" style="color:#b91c1c">{{ error }}</p>{% endif %}
+{% endblock %}

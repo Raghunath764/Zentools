@@ -8,66 +8,33 @@
 	<meta name="robots" content="index, follow">
 	<meta name="googlebot" content="index, follow">
 	<meta name="bingbot" content="index, follow">
-	<meta name="theme-color" content="#4CAF50">
+	<meta name="theme-color" content="#6d28d9">
 	<meta name="author" content="ZenTools Team">
 	<meta property="og:title" content="ZenTools | Your One-Stop Destination for Essential Online Tools">
 	<meta property="og:description" content="ZenTools offers a variety of free and useful online tools designed to simplify tasks, enhance productivity, and streamline work processes for individuals and businesses alike.">
 	<meta property="og:type" content="website">
     <title>ZenTools - {% block title %}Home{% endblock %}</title>
-	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-	<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-	    <style>
-			/* Light mode styles (default) */
-			body {
-				background-color: white;
-				color: black;
-			}
-			
-			/* Dark mode styles */
-			body.dark-mode {
-				background-color: #121212;
-				color: #ffffff;
-			}
-
-			/* Dark mode button */
-			.theme-toggle {
-				cursor: pointer;
-				border: none;
-				background-color: transparent;
-				color: inherit;
-			}
-			
-			body.dark-mode h1 {
-				color: #ecf0f1; /* Light color for h1 in dark mode */
-				}
-
-			body h1 {
-				color: #2c3e50; /* Default color for h1 in light mode */
-			}
-		</style>
 	{% block styles %}{% endblock %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
 <body>
-	{% if session.get('authenticated') %}
-           <header>
+	<header>
 			<nav>
 				<a href="{{ url_for('home') }}" class="brand-name">
-					<img src="{{ url_for('static', filename='images/logo.png') }}" alt="ZenTools Logo" style="height:40px; vertical-align:middle;">
+					<img src="{{ url_for('static', filename='images/logo.png') }}" alt="ZenTools Logo">
 					<b>ZenTools</b>
 				</a>
 			
-				<div class="menu-toggle" id="menu-toggle">
-					<span class="bar"></span>
-					<span class="bar"></span>
-					<span class="bar"></span>
-				</div>
+				<button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menu">&#9776;</button>
 				<div class="menu" id="menu">
 					<div class="dropdown">
-						<a>Pdf<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
+						<a tabindex="0">Pdf<i class="fa fa-chevron-down"></i></a>
 						<div class="dropdown-content">
 							<a href="{{ url_for('convert_jpgs_to_pdf') }}">JPG to PDF</a>
+							<a href="{{ url_for('pdf_to_jpg') }}">PDF to JPG</a>
 							<a href="{{ url_for('pdf_to_word') }}">PDF to Word</a>
 							<a href="{{ url_for('word_to_pdf') }}">Word to PDF</a>
 							<a href="{{ url_for('merge_pdf') }}">Merge PDF</a>
@@ -75,16 +42,18 @@
 							<a href="{{ url_for('unlock_pdf') }}">Unlock PDF</a>
 							<a href="{{ url_for('rotate_pdf') }}">Rotate PDF</a>
 							<a href="{{ url_for('split_pdf') }}">Split PDF</a>
+							<a href="{{ url_for('delete_pdf_pages') }}">Delete PDF Pages</a>
 							<a href="{{ url_for('read_pdf_metadata') }}">Read PDF Metadata</a>
 							<a href="{{ url_for('edit_pdf_metadata') }}">Edit PDF Metadata</a>
 						</div>
 					</div>
 					<div class="dropdown">
-						<a>Image<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
+						<a tabindex="0">Image<i class="fa fa-chevron-down"></i></a>
 						<div class="dropdown-content">
 							<a href="{{ url_for('image_to_base64') }}">Image to Base64</a>
 							<a href="{{ url_for('base64_to_image') }}">Base64 to Image</a>
 							<a href="{{ url_for('compress_image') }}">Compress Image</a>
+							<a href="{{ url_for('resize_image') }}">Resize Image</a>
 							<a href="{{ url_for('invert_image') }}">Invert Image Colors</a>
 							<a href="{{ url_for('convert_to_black_and_white') }}">Black and White</a>
 							<a href="{{ url_for('convert_jpg_to_png') }}">JPG to PNG</a>
@@ -93,7 +62,7 @@
 						</div>
 					</div>
 					<div class="dropdown">
-						<a>Web<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
+						<a tabindex="0">Web<i class="fa fa-chevron-down"></i></a>
 						<div class="dropdown-content">
 							<a href="{{ url_for('jsonformatter') }}">JSON Formatter</a>
 							<a href="{{ url_for('json_minify') }}">JSON Minify</a>
@@ -105,149 +74,65 @@
 						</div>
 					</div>
 					<div class="dropdown">
-						<a>Text<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
+						<a tabindex="0">Text<i class="fa fa-chevron-down"></i></a>
 						<div class="dropdown-content">
 							<a href="{{ url_for('password_generator') }}">Password Generator</a>
 							<a href="{{ url_for('Character_counter') }}">Character Counter</a>
 							<a href="{{ url_for('number_to_words') }}">Number to Words Converter</a>
 							<a href="{{ url_for('uppercase_text') }}">Uppercase Text</a>
 							<a href="{{ url_for('lowercase_text') }}">Lowercase Text</a>
+							<a href="{{ url_for('remove_duplicates') }}">Remove Duplicate Lines</a>
 						</div>
 					</div>
 					<div class="dropdown">
-						<a>Social Media<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
+						<a tabindex="0">Social Media<i class="fa fa-chevron-down"></i></a>
 						<div class="dropdown-content">
 							<a href="{{ url_for('youtube_tags') }}">YouTube Video Tag Finder</a>
 							<a href="{{ url_for('youtube_thumbnail_grabber') }}">Youtube Thumbnail Grabber</a>
 						</div>
 					</div>
 					<div class="dropdown">
-						<a>Conversion<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
+						<a tabindex="0">Conversion<i class="fa fa-chevron-down"></i></a>
 						<div class="dropdown-content">
 							<a href="{{ url_for('currency_conversion') }}">Currency Conversion</a>
 							<a href="{{ url_for('unit_conversion') }}">Unit Conversion</a>
 						</div>
 					</div>
-					<a href="{{ url_for('about_us') }}">About Us</a>
-					<a href="{{ url_for('contact_us') }}">Contact Us</a>
-					<a href="{{ url_for('paid_tools') }}">Paid Tools</a>
-					<a href="{{ url_for('logout') }}">Logout</a>
-					<!-- Dark Mode Toggle with Icons -->
-					<a href="#" id="theme-toggle" class="theme-toggle">
-						<i class="fa fa-sun"></i> Light Mode
-					</a>
-				</div>
-			</nav>
-		</header>
-	{% else %}
-		<header>
-			<nav>
-				<a href="{{ url_for('home') }}" class="brand-name">
-					<img src="{{ url_for('static', filename='images/logo.png') }}" alt="ZenTools Logo" style="height:40px; vertical-align:middle;">
-					<b>ZenTools</b>
-				</a>
-				
-				<div class="menu-toggle" id="menu-toggle">
-					<span class="bar"></span>
-					<span class="bar"></span>
-					<span class="bar"></span>
-				</div>
-				<div class="menu" id="menu">
 					<div class="dropdown">
-						<a>Pdf<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
+						<a tabindex="0">Calculators<i class="fa fa-chevron-down"></i></a>
 						<div class="dropdown-content">
-							<a href="{{ url_for('convert_jpgs_to_pdf') }}">JPG to PDF</a>
-							<a href="{{ url_for('pdf_to_word') }}">PDF to Word</a>
-							<a href="{{ url_for('word_to_pdf') }}">Word to PDF</a>
-							<a href="{{ url_for('merge_pdf') }}">Merge PDF</a>
-							<a href="{{ url_for('protect_pdf') }}">Protect PDF</a>
-							<a href="{{ url_for('unlock_pdf') }}">Unlock PDF</a>
-							<a href="{{ url_for('rotate_pdf') }}">Rotate PDF</a>
-							<a href="{{ url_for('split_pdf') }}">Split PDF</a>
-							<a href="{{ url_for('read_pdf_metadata') }}">Read PDF Metadata</a>
-							<a href="{{ url_for('edit_pdf_metadata') }}">Edit PDF Metadata</a>
-						</div>
-					</div>
-					<div class="dropdown">
-						<a>Image<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
-						<div class="dropdown-content">
-							<a href="{{ url_for('image_to_base64') }}">Image to Base64</a>
-							<a href="{{ url_for('base64_to_image') }}">Base64 to Image</a>
-							<a href="{{ url_for('compress_image') }}">Compress Image</a>
-							<a href="{{ url_for('invert_image') }}">Invert Image Colors</a>
-							<a href="{{ url_for('convert_to_black_and_white') }}">Black and White</a>
-							<a href="{{ url_for('convert_jpg_to_png') }}">JPG to PNG</a>
-							<a href="{{ url_for('convert_png_to_jpg') }}">PNG to JPG</a>
-							<a href="{{ url_for('convert_webp_to_jpg') }}">WEBP to JPG</a>
-						</div>
-					</div>
-					<div class="dropdown">
-						<a>Web<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
-						<div class="dropdown-content">
-							<a href="{{ url_for('jsonformatter') }}">JSON Formatter</a>
-							<a href="{{ url_for('json_minify') }}">JSON Minify</a>
-							<a href="{{ url_for('convert_json_to_xml') }}">JSON to XML</a>
-							<a href="{{ url_for('html_beautify') }}">HTML Beautify</a>
-							<a href="{{ url_for('css_beautify') }}">CSS Beautify</a>
-							<a href="{{ url_for('css_minify') }}">CSS Minify</a>
-							<a href="{{ url_for('generate_qr') }}">QR Code Generator</a>
-						</div>
-					</div>
-					<div class="dropdown">
-						<a>Text<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
-						<div class="dropdown-content">
-							<a href="{{ url_for('password_generator') }}">Password Generator</a>
-							<a href="{{ url_for('Character_counter') }}">Character Counter</a>
-							<a href="{{ url_for('number_to_words') }}">Number to Words Converter</a>
-							<a href="{{ url_for('uppercase_text') }}">Uppercase Text</a>
-							<a href="{{ url_for('lowercase_text') }}">Lowercase Text</a>
-						</div>
-					</div>
-					<div class="dropdown">
-						<a>Social Media<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
-						<div class="dropdown-content">
-							<a href="{{ url_for('youtube_tags') }}">YouTube Video Tag Finder</a>
-							<a href="{{ url_for('youtube_thumbnail_grabber') }}">Youtube Thumbnail Grabber</a>
-						</div>
-					</div>
-					<div class="dropdown">
-						<a>Conversion<i class="fa fa-chevron-down" style="font-size:16px;color:red;margin-left:2px"></i></a>
-						<div class="dropdown-content">
-							<a href="{{ url_for('currency_conversion') }}">Currency Conversion</a>
-							<a href="{{ url_for('unit_conversion') }}">Unit Conversion</a>
+							<a href="{{ url_for('calculator', slug='sip') }}">SIP Calculator</a>
+							<a href="{{ url_for('calculator', slug='bmi') }}">BMI Calculator</a>
+							<a href="{{ url_for('calculator', slug='gratuity') }}">Gratuity Calculator</a>
+							<a href="{{ url_for('calculator', slug='loan') }}">Loan Calculator</a>
+							<a href="{{ url_for('calculator', slug='home-loan') }}">Home Loan Calculator</a>
 						</div>
 					</div>
 					<a href="{{ url_for('about_us') }}">About Us</a>
 					<a href="{{ url_for('contact_us') }}">Contact Us</a>
-					<a href="{{ url_for('paid_tools') }}">Paid Tools</a>
-					<!-- Dark Mode Toggle with Icons -->
-					<a href="#" id="theme-toggle" class="theme-toggle">
-						<i class="fa fa-sun"></i> Light Mode
-					</a>
 				</div>
 			</nav>
 		</header>
-	{% endif %}
 	
 	<div class="content">
         {% block content %}{% endblock %}
     </div>
 	
 	{% if show_features %}
-		<div>
+		<div class="features">
 			<h3 class="h3_Features">Main Service Features</h3>
 				<ul class="list-group">
-					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true" style="color: green;"></i> Works online from any popular web browser</li>
-					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true" style="color: green;"></i> Files are uploaded via HTTPS secure connection</li>
-					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true" style="color: green;"></i> Uploaded files are automatically deleted after a few hours</li>
-					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true" style="color: green;"></i> Convert as many files as you need, there are no limits</li>
-					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true" style="color: green;"></i> This service is 100% free to use for anyone</li>
+					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true"></i> Works online from any popular web browser</li>
+					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true"></i> Files are uploaded via HTTPS secure connection</li>
+					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true"></i> Uploaded files are automatically deleted after a few hours</li>
+					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true"></i> Convert as many files as you need, there are no limits</li>
+					<li class="list-group-item"><i class="fa fa-check text-success" aria-hidden="true"></i> This service is 100% free to use for anyone</li>
 				</ul>
 		</div>
 	{% endif %}
 	
 	<footer>
-		<p>&copy; 2024 ZenTools | Simplify Your Tasks, Enhance Your Productivity | <a href="{{ url_for('about_us') }}">About Us</a> | <a href="{{ url_for('contact_us') }}">Contact Us</a></p>
+		<p>&copy; 2026 ZenTools | Simplify Your Tasks, Enhance Your Productivity | <a href="{{ url_for('about_us') }}">About Us</a> | <a href="{{ url_for('contact_us') }}">Contact Us</a></p>
 	</footer>
 
 
@@ -260,38 +145,6 @@
 		});
 	</script>
 	
-	<script>
-		const themeToggle = document.getElementById("theme-toggle");
-		const body = document.body;
-
-		// Check if a theme is already saved in localStorage
-		const savedTheme = localStorage.getItem("theme");
-
-		// If no theme is saved, set dark mode by default
-		if (savedTheme === "dark" || savedTheme === null) {
-			body.classList.add("dark-mode");
-			themeToggle.innerHTML = '<i class="fa fa-sun"></i> Light Mode'; // Light Mode with sun icon
-		} else {
-			// Set light mode by default
-			body.classList.remove("dark-mode");
-			themeToggle.innerHTML = '<i class="fa fa-moon"></i> Dark Mode'; // Dark Mode with moon icon
-		}
-
-		// Toggle Dark/Light mode
-		themeToggle.addEventListener("click", function(event) {
-			event.preventDefault(); // Prevent page refresh
-
-			body.classList.toggle("dark-mode");
-
-			if (body.classList.contains("dark-mode")) {
-				localStorage.setItem("theme", "dark");
-				themeToggle.innerHTML = '<i class="fa fa-sun"></i> Light Mode'; // Light Mode with sun icon
-			} else {
-				localStorage.setItem("theme", "light");
-				themeToggle.innerHTML = '<i class="fa fa-moon"></i> Dark Mode'; // Dark Mode with moon icon
-			}
-		});
-	</script>
 
 
 

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}PDF to JPG{% endblock %}
+
+{% block content %}
+<h1>PDF to JPG</h1>
+<p>Turn each PDF page into a JPG image. A PDF with several pages downloads as a ZIP file.</p>
+<form method="POST" enctype="multipart/form-data">
+	<label for="pdf_file">Select a PDF:</label>
+	<input type="file" id="pdf_file" name="pdf_file" accept=".pdf" required>
+	
+	<button type="submit">Convert and download</button>
+</form>
+{% if error %}<p role="alert" style="color:#b91c1c">{{ error }}</p>{% endif %}
+{% endblock %}
