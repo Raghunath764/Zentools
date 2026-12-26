@@ -141,6 +141,10 @@ def page_not_found(e):
 def request_entity_too_large(error):
     return render_template('413.html'), 413
     
+@app.route('/health',methods=['GET'])
+def health():
+    return {"status": "ok","application": "ZenTools"},200
+    
 @app.route('/about_us')
 def about_us():
     return render_template('about_us.html')
